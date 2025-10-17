@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 min-h-screen;
+}
+
+a {
+  @apply text-brand-600 hover:text-brand-500;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+}

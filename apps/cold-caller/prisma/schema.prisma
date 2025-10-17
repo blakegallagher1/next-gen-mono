@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["fullTextSearch"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStatus {
+  NEW
+  QUALIFYING
+  FOLLOW_UP
+  NEGOTIATING
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+model Owner {
+  id            String    @id @default(cuid())
+  firstName     String
+  lastName      String
+  phone         String
+  email         String?
+  organization  String?
+  properties    Property[]
+  leads         Lead[]
+  notes         String?   @db.Text
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Property {
+  id             String    @id @default(cuid())
+  ownerId        String
+  owner          Owner     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name           String
+  addressLine1   String
+  addressLine2   String?
+  city           String
+  state          String
+  postalCode     String
+  propertyType   String
+  squareFeet     Int?
+  occupancyRate  Float?
+  annualIncome   Float?
+  targetPrice    Float?
+  notes          String?   @db.Text
+  leads          Lead[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Lead {
+  id                String      @id @default(cuid())
+  ownerId           String
+  owner             Owner       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  propertyId        String
+  property          Property    @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  status            LeadStatus  @default(NEW)
+  priority          Int         @default(3)
+  potentialValue    Float?
+  lastContactedAt   DateTime?
+  nextFollowUpAt    DateTime?
+  stageNotes        String?     @db.Text
+  calls             CallLog[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+model CallLog {
+  id              String    @id @default(cuid())
+  leadId          String
+  lead            Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  dialedNumber    String
+  agentType       String    @default("ai")
+  agentProfile    String    @default("acquisition-specialist")
+  outcome         String    @default("pending")
+  transcriptUrl   String?
+  recordingUrl    String?
+  summary         String?   @db.Text
+  sentimentScore  Float?
+  durationSeconds Int?
+  followUpTask    String?   @db.Text
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+}
+
+model CallScript {
+  id          String   @id @default(cuid())
+  title       String
+  persona     String
+  opening     String   @db.Text
+  qualificationQuestions String @db.Text
+  objectionHandling     String @db.Text
+  closing     String   @db.Text
+  createdAt   DateTime @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type      String
+  payload   Json
+  createdAt DateTime @default(now())
+}
